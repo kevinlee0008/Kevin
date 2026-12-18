@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PolyGlot Desk · 多引擎桌面翻译工作台</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="PolyGlot Desk" />
+  <style>
+    :root {
+      --bg-canvas: #0b1120;
+      --bg-surface: #111827;
+      --bg-card: #162033;
+      --bg-elevated: #1e293b;
+      --bg-subtle: rgba(30, 41, 59, 0.65);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-primary: #38bdf8;
+      --accent-secondary: #818cf8;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --shadow-card: 0 10px 28px -10px rgba(2, 6, 23, 0.72);
+      --shadow-float: 0 18px 42px -12px rgba(2, 6, 23, 0.88);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --bg-subtle: rgba(241, 245, 249, 0.85);
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(2, 132, 199, 0.45);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-primary: #0284c7;
+      --accent-secondary: #4f46e5;
+      --accent-emerald: #059669;
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      --shadow-card: 0 8px 22px -10px rgba(15, 23, 42, 0.12);
+      --shadow-float: 0 16px 36px -10px rgba(15, 23, 42, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 42%),
+                  radial-gradient(circle at 88% 8%, rgba(129, 140, 248, 0.08), transparent 45%),
+                  var(--bg-canvas);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      object-fit: cover;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      flex-shrink: 0;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .pwa-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-primary);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .brand-subtitle {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 500;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .btn-accent {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+      white-space: nowrap;
+    }
+
+    .btn-accent:hover {
+      opacity: 0.94;
+    }
+
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .mode-tab.active {
+      background: var(--accent-primary);
+      color: #061224;
+      font-weight: 600;
+    }
+
+    [data-theme="light"] .mode-tab.active {
+      color: #ffffff;
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    .status-dot.paused {
+      background: var(--accent-amber);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.76rem;
+      gap: 5px;
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+      gap: 18px;
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .left-column, .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .panel-meta {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .lang-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .select-control {
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      font-weight: 500;
+      min-width: 128px;
+    }
+
+    .swap-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    .swap-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--accent-primary);
+    }
+
+    .engine-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .engine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .engine-pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent-primary);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .input-box-wrap {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .input-box-wrap:focus-within {
+      border-color: var(--border-strong);
+    }
+
+    .source-textarea {
+      width: 100%;
+      min-height: 112px;
+      resize: vertical;
+      border: none;
+      background: transparent;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: var(--text-primary);
+    }
+
+    .source-textarea:focus {
+      outline: none;
+    }
+
+    .input-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .mini-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .mini-btn.armed {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+      font-weight: 600;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .engine-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 148px;
+    }
+
+    .engine-card.primary-engine {
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .engine-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .engine-name-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .engine-tag {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+
+    .engine-tag.live {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--accent-emerald);
+    }
+
+    .engine-tag.fallback {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--accent-amber);
+    }
+
+    .engine-output-text {
+      flex: 1;
+      font-size: 0.9rem;
+      line-height: 1.62;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .engine-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .reader-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 0.92rem;
+      line-height: 1.85;
+      color: var(--text-primary);
+    }
+
+    .clickable-token {
+      display: inline;
+      padding: 1px 3px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .clickable-token:hover {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent-primary);
+    }
+
+    .clickable-token.selected-token {
+      background: rgba(129, 140, 248, 0.28);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .click-popover {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .selection-toolbar {
+      position: fixed;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-float);
+      font-size: 0.78rem;
+    }
+
+    .selection-toolbar.visible {
+      display: inline-flex;
+    }
+
+    .selection-action-btn {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-primary);
+      color: #061224;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+
+    [data-theme="light"] .selection-action-btn {
+      color: #ffffff;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .history-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .history-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .history-src {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-dst {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.84rem;
+      color: var(--text-primary);
+    }
+
+    .field-input:focus {
+      border-color: var(--border-strong);
+      outline: none;
+    }
+
+    .step-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .step-list strong {
+      color: var(--text-primary);
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 95;
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-float);
+      font-size: 0.82rem;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appRoot">
+    <header class="topbar">
+      <div class="brand-group">
+        <img
+          src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_10974262219355051656.jpg"
+          alt="PolyGlot Desk 应用图标"
+          class="brand-icon"
+        />
+        <div class="brand-title-wrap">
+          <div class="brand-title-row">
+            <h1 class="brand-title">PolyGlot Desk</h1>
+            <span class="pwa-pill">Chrome 桌面应用</span>
+          </div>
+          <p class="brand-subtitle">Google Gemini · ChatGPT · DeepL · 微软翻译 · 本地词句引擎 · 复制即译 / 点按 / 划词</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost" id="openInstallBtn">安装到 Chrome / 多设备</button>
+        <button type="button" class="btn-ghost" id="openSettingsBtn">API 与同步设置</button>
+        <button type="button" class="btn-ghost" id="themeToggleBtn" aria-label="切换明暗主题">浅色模式</button>
+      </div>
+    </header>
+
+    <nav class="mode-bar" aria-label="翻译交互模式">
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab active" data-mode="workspace" role="tab" aria-selected="true">多引擎翻译台</button>
+        <button type="button" class="mode-tab" data-mode="clipboard" role="tab" aria-selected="false">复制就能翻译</button>
+        <button type="button" class="mode-tab" data-mode="click" role="tab" aria-selected="false">点按翻译</button>
+        <button type="button" class="mode-tab" data-mode="selection" role="tab" aria-selected="false">划词翻译</button>
+      </div>
+
+      <div class="status-strip">
+        <span class="status-chip" id="clipboardStatusChip">
+          <span class="status-dot" id="clipboardDot"></span>
+          <span id="clipboardStatusText">复制即译：已开启</span>
+        </span>
+        <span class="status-chip" id="selectionStatusChip">
+          划词翻译：选中任意文本弹出快捷栏
+        </span>
+      </div>
+    </nav>
+
+    <main class="main-container">
+      <div class="left-column">
+        <section class="panel-card" aria-label="源文本与引擎控制">
+          <div class="panel-header">
+            <div class="panel-title">源文本与语言方向</div>
+            <div class="panel-meta" id="charCountMeta">0 字 · 快捷键 Ctrl/Cmd + Enter 翻译</div>
+          </div>
+
+          <div class="lang-toolbar">
+            <select id="sourceLangSelect" class="select-control" aria-label="源语言">
+              <option value="auto" selected>自动检测语言</option>
+              <option value="en">英语 (English)</option>
+              <option value="zh-CN">简体中文</option>
+              <option value="zh-TW">繁体中文</option>
+              <option value="ja">日语 (日本語)</option>
+              <option value="ko">韩语 (한국어)</option>
+              <option value="es">西班牙语 (Español)</option>
+              <option value="fr">法语 (Français)</option>
+              <option value="de">德语 (Deutsch)</option>
+            </select>
+
+            <button type="button" class="swap-btn" id="swapLangBtn" title="互换语言" aria-label="互换语言">⇄</button>
+
+            <select id="targetLangSelect" class="select-control" aria-label="目标语言">
+              <option value="zh-CN" selected>简体中文</option>
+              <option value="zh-TW">繁体中文</option>
+              <option value="en">英语 (English)</option>
+              <option value="ja">日语 (日本語)</option>
+              <option value="ko">韩语 (한국어)</option>
+              <option value="es">西班牙语 (Español)</option>
+              <option value="fr">法语 (Français)</option>
+              <option value="de">德语 (Deutsch)</option>
+            </select>
+
+            <div class="engine-pills" id="engineSelectorGroup" aria-label="选择翻译平台">
+              <button type="button" class="engine-pill active" data-engine="gemini">Google Gemini</button>
+              <button type="button" class="engine-pill active" data-engine="chatgpt">ChatGPT</button>
+              <button type="button" class="engine-pill active" data-engine="deepl">DeepL</button>
+              <button type="button" class="engine-pill active" data-engine="microsoft">微软翻译</button>
+              <button type="button" class="engine-pill active" data-engine="local">本地智能词库</button>
+            </div>
+          </div>
+
+          <div class="input-box-wrap">
+            <textarea
+              id="sourceTextarea"
+              class="source-textarea"
+              placeholder="输入或粘贴要翻译的文本；也可以复制文本后自动触发“复制就能翻译”，或在下方/右侧点按、划词体验..."
+            ></textarea>
+
+            <div class="input-footer">
+              <div class="mini-actions">
+                <button type="button" class="mini-btn armed" id="toggleAutoClipBtn">自动复制监听：开</button>
+                <button type="button" class="mini-btn armed" id="toggleRealtimeBtn">输入实时翻译：开</button>
+                <button type="button" class="mini-btn" id="readClipboardNowBtn">立即读取剪贴板并翻译</button>
+                <button type="button" class="mini-btn" id="pasteSampleBtn">填入示例句</button>
+                <button type="button" class="mini-btn" id="clearSourceBtn">清空</button>
+              </div>
+              <div class="mini-actions">
+                <span id="onlineNetworkBadge" class="engine-tag live">在线状态检测中</span>
+                <button type="button" class="mini-btn" id="speakSourceBtn">朗读原文</button>
+                <button type="button" class="btn-accent" id="translateNowBtn">立即多平台翻译</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-card" aria-label="多平台翻译结果对比">
+          <div class="panel-header">
+            <div class="panel-title">多平台翻译结果</div>
+            <div class="panel-meta" id="engineRunStatus">已就绪 · 支持配置真实 API Key 或使用内置多风格模拟/词库引擎</div>
+          </div>
+          <div class="results-grid" id="resultsGrid"></div>
+        </section>
+
+        <section class="panel-card" id="interactiveStageCard" aria-label="点按翻译与划词翻译交互区">
+          <div class="panel-header">
+            <div class="panel-title">点按翻译与划词翻译演练场</div>
+            <div class="panel-meta">点按词句气泡即时释义 · 划选任意文字弹出快捷翻译栏</div>
+          </div>
+
+          <div class="mini-actions" style="margin-bottom: 10px;">
+            <button type="button" class="mini-btn" data-sample-key="tech">切换示例：跨设备工作流</button>
+            <button type="button" class="mini-btn" data-sample-key="travel">切换示例：东京与台北行程</button>
+            <button type="button" class="mini-btn" id="syncFromInputBtn">将上方源文本转为点按词句</button>
+          </div>
+
+          <div class="reader-box" id="clickableReaderBox" aria-label="可点按和划选的交互文本"></div>
+
+          <div class="click-popover" id="clickPopoverBox" aria-live="polite">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong id="popoverTitle" style="font-size:0.86rem;">点按词句气泡</strong>
+              <span id="popoverBadge" class="engine-tag">点击上方任意词或短语</span>
+            </div>
+            <p id="popoverTranslation" style="font-size:0.88rem;color:var(--text-primary);">
+              点按上方任意单词、词组或句子，这里会显示词义、语境例句与多平台译文，并支持一键填入主翻译框。
+            </p>
+            <div class="mini-actions">
+              <button type="button" class="mini-btn" id="popoverSendToMainBtn">发送到主翻译台</button>
+              <button type="button" class="mini-btn" id="popoverSpeakBtn">朗读该词句</button>
+              <button type="button" class="mini-btn" id="popoverCopyBtn">复制释义</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="right-column">
+        <section class="panel-card" aria-label="复制即译与划词记录">
+          <div class="panel-header">
+            <div class="panel-title">剪贴板与划词捕获</div>
+            <div class="panel-meta" id="captureCountLabel">0 条捕获</div>
+          </div>
+          <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:10px;">
+            当你在桌面其他应用复制文本并切回本应用（或点击“立即读取剪贴板”），会自动捕获并翻译；在页面中划选任意文字也会弹出浮动译栏。
+          </p>
+          <div class="history-list" id="captureHistoryList"></div>
+        </section>
+
+        <section class="panel-card" aria-label="翻译历史与跨设备导出">
+          <div class="panel-header">
+            <div class="panel-title">翻译历史记录</div>
+            <div class="mini-actions">
+              <button type="button" class="mini-btn" id="exportHistoryBtn">导出 JSON</button>
+              <button type="button" class="mini-btn" id="clearHistoryBtn">清空历史</button>
+            </div>
+          </div>
+          <div class="history-list" id="translationHistoryList"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="selection-toolbar" id="selectionToolbar" role="toolbar" aria-label="划词快捷翻译工具栏">
+    <span id="selectionPreviewText" style="max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary);"></span>
+    <button type="button" class="selection-action-btn" id="selTranslateBtn">划词翻译</button>
+    <button type="button" class="mini-btn" id="selCompareBtn">多引擎对比</button>
+    <button type="button" class="mini-btn" id="selCopyBtn">复制</button>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="panel-header" style="margin-bottom:0;">
+        <h2 class="panel-title" id="settingsModalTitle">API 密钥与跨设备同步配置</h2>
+        <button type="button" class="btn-ghost" id="closeSettingsBtn">关闭</button>
+      </div>
+      <p style="font-size:0.8rem;color:var(--text-secondary);">
+        配置真实的 Google Gemini 或 ChatGPT (OpenAI 兼容接口) API Key 后将直接发起云端翻译；未填写密钥时，系统也会自动提供本地智能词库与多风格模拟译文，方便随时体验与离线使用。配置保存在当前浏览器存储中，支持导出/导入 JSON 迁移到其他设备。
+      </p>
+
+      <div class="field-group">
+        <label class="field-label" for="geminiKeyInput">Google Gemini API Key</label>
+        <input type="password" id="geminiKeyInput" class="field-input" placeholder="AIza..." />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="geminiModelSelect">Google Gemini 模型（含 Gemini 4 / 3.x / 2.5 / 2.0 系列及自定义输入）</label>
+        <select id="geminiModelSelect" class="field-input"></select>
+        <input type="text" id="geminiModelInput" class="field-input" style="margin-top:6px;" value="gemini-2.5-flash" placeholder="或直接输入任意 Gemini 模型 ID" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="openaiKeyInput">ChatGPT / OpenAI API Key</label>
+        <input type="password" id="openaiKeyInput" class="field-input" placeholder="sk-..." />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="openaiEndpointInput">ChatGPT 接口地址 (支持自定义中转/兼容端点)</label>
+        <input type="text" id="openaiEndpointInput" class="field-input" value="https://api.openai.com/v1/chat/completions" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="openaiModelSelect">ChatGPT / OpenAI 模型（含 GPT-6.2 / 6.1 / 6 / 5.x / 4.x / 4o / o 系列及自定义输入）</label>
+        <select id="openaiModelSelect" class="field-input"></select>
+        <input type="text" id="openaiModelInput" class="field-input" style="margin-top:6px;" value="gpt-6.2-sol" placeholder="或直接输入任意 ChatGPT / OpenAI 模型 ID" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="syncBundleTextarea">跨设备配置与历史 JSON（复制或粘贴以同步到其他电脑/手机）</label>
+        <textarea id="syncBundleTextarea" class="field-input" rows="4" style="font-family:var(--font-mono);font-size:0.75rem;"></textarea>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div class="mini-actions">
+          <button type="button" class="btn-ghost" id="refreshBundleBtn">生成当前同步包</button>
+          <button type="button" class="btn-ghost" id="importBundleBtn">导入配置包</button>
+        </div>
+        <button type="button" class="btn-accent" id="saveSettingsBtn">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-card">
+      <div class="panel-header" style="margin-bottom:0;">
+        <h2 class="panel-title" id="installModalTitle">安装为 Google Chrome 桌面应用 & 多设备使用</h2>
+        <button type="button" class="btn-ghost" id="closeInstallBtn">关闭</button>
+      </div>
+
+      <ol class="step-list">
+        <li><strong>在 Google Chrome 中打开应用：</strong>在 Mac、Windows 或 Linux 的 Chrome 浏览器中打开本页面（托管后支持 PWA 清单与 Service Worker 离线缓存）。</li>
+        <li><strong>安装为独立桌面应用：</strong>点击 Chrome 地址栏右侧的安装图标（或右上角菜单 <code>⋮</code> → <strong>“投射、保存和分享”</strong> → <strong>“将此页面安装为应用”</strong> / <strong>“安装 PolyGlot Desk”</strong>），勾选“在窗口中打开”，即可生成独立桌面图标与窗口。</li>
+        <li><strong>Mac Dock 与开机快捷方式：</strong>安装后应用会出现在 <code>~/Applications/Chrome 应用</code> 中，可拖入 Dock 栏随时唤起，配合系统快捷键或“复制就能翻译”快速处理剪贴板内容。</li>
+        <li><strong>在其他设备使用：</strong>将同一网页地址分享或部署到个人静态空间/内网服务器，即可在另一台电脑或平板的 Chrome 中安装；也可通过“API 与同步设置”中的 JSON 导入/导出同步偏好与历史记录。</li>
+      </ol>
+
+      <div class="field-group">
+        <label class="field-label">PWA <code>manifest.json</code> 参考配置</label>
+        <textarea id="manifestPreviewBox" class="field-input" rows="7" readonly style="font-family:var(--font-mono);font-size:0.74rem;"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn-ghost" id="copyManifestBtn">复制 Manifest JSON</button>
+        <button type="button" class="btn-accent" id="doneInstallBtn">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "polyglot_desk_state_v1";
+
+      const SAMPLE_TEXTS = {
+        tech: "Install this translation workbench in Google Chrome as a standalone desktop app, compare Gemini and ChatGPT side by side, and translate any copied or highlighted sentence across devices.",
+        travel: "We will take the high-speed rail from Taipei to Kaohsiung in the morning, and fly to Tokyo in the evening to explore local design studios."
+      };
+
+      const PHRASE_DICTIONARY = {
+        "install": { zh: "安装", pos: "动词", note: "将应用部署或添加到设备桌面/系统中" },
+        "translation": { zh: "翻译", pos: "名词", note: "跨语言转换文本或语音的过程" },
+        "workbench": { zh: "工作台", pos: "名词", note: "集中处理多任务与对比工具的操作面板" },
+        "google": { zh: "谷歌", pos: "专有名词", note: "Google 生态与 Gemini 模型服务" },
+        "chrome": { zh: "Chrome 浏览器", pos: "专有名词", note: "支持将网页安装为独立桌面应用（PWA / App）" },
+        "standalone": { zh: "独立的", pos: "形容词", note: "无需浏览器标签栏即可独立窗口运行" },
+        "desktop": { zh: "桌面端", pos: "名词/定语", note: "电脑桌面环境或独立窗口应用" },
+        "compare": { zh: "对比", pos: "动词", note: "并行比较不同翻译引擎的表达与语气" },
+        "gemini": { zh: "Gemini", pos: "专有名词", note: "Google 多模态大语言模型，擅长语境与自然表达" },
+        "chatgpt": { zh: "ChatGPT", pos: "专有名词", note: "OpenAI 对话与翻译模型，擅长润色与多轮改写" },
+        "side by side": { zh: "并排对比", pos: "习语", note: "将多个结果并列展示以便快速审校" },
+        "translate": { zh: "翻译", pos: "动词", note: "将源语言转换为目标语言" },
+        "copied": { zh: "已复制的", pos: "形容词", note: "来自系统剪贴板的文本内容" },
+        "highlighted": { zh: "划选的", pos: "形容词", note: "鼠标拖动或键盘选中的文本片段" },
+        "sentence": { zh: "句子", pos: "名词", note: "完整的表达单元" },
+        "across devices": { zh: "跨设备", pos: "短语", note: "在多台电脑、平板或浏览器之间同步与使用" },
+        "high-speed rail": { zh: "高速铁路 / 高铁", pos: "名词短语", note: "城际快速轨道交通" },
+        "taipei": { zh: "台北", pos: "地名", note: "台湾北部核心城市" },
+        "kaohsiung": { zh: "高雄", pos: "地名", note: "台湾南部港湾城市" },
+        "tokyo": { zh: "东京", pos: "地名", note: "日本首都" },
+        "morning": { zh: "上午 / 早晨", pos: "名词", note: "一天中的前半段时段" },
+        "evening": { zh: "傍晚 / 晚上", pos: "名词", note: "日落后至夜间时段" },
+        "explore": { zh: "探索", pos: "动词", note: "深入了解、体验或发现新事物" },
+        "design studios": { zh: "设计工作室", pos: "名词短语", note: "专注于视觉、产品或空间设计的创意团队" }
+      };
+
+      const SENTENCE_TRANSLATIONS_ZH = {
+        "install this translation workbench in google chrome as a standalone desktop app, compare gemini and chatgpt side by side, and translate any copied or highlighted sentence across devices.":
+          "在 Google Chrome 中将这款翻译工作台安装为独立桌面应用，并排对比 Gemini 与 ChatGPT，并在不同设备间翻译任何复制或划选的句子。",
+        "we will take the high-speed rail from taipei to kaohsiung in the morning, and fly to tokyo in the evening to explore local design studios.":
+          "我们将在上午搭乘高铁从台北前往高雄，傍晚飞往东京探访当地的设计工作室。"
+      };
+
+      const GEMINI_MODELS = [
+        { id: "gemini-4-pro", name: "Gemini 4 Pro（旗舰推理与多模态）" },
+        { id: "gemini-4-flash", name: "Gemini 4 Flash（高速主力）" },
+        { id: "gemini-4-flash-lite", name: "Gemini 4 Flash-Lite（超低延迟高吞吐）" },
+        { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash" },
+        { id: "gemini-3.5-flash", name: "Gemini 3.5 Flash" },
+        { id: "gemini-3-pro", name: "Gemini 3 Pro" },
+        { id: "gemini-3-flash", name: "Gemini 3 Flash" },
+        { id: "gemini-2.5-pro", name: "Gemini 2.5 Pro（深度推理）" },
+        { id: "gemini-2.5-flash", name: "Gemini 2.5 Flash（默认推荐）" },
+        { id: "gemini-2.5-flash-lite", name: "Gemini 2.5 Flash-Lite（轻量极速）" },
+        { id: "gemini-2.5-flash-image", name: "Gemini 2.5 Flash Image" },
+        { id: "gemini-2.0-flash", name: "Gemini 2.0 Flash" },
+        { id: "gemini-2.0-flash-lite", name: "Gemini 2.0 Flash-Lite" }
+      ];
+
+      const CHATGPT_MODELS = [
+        { id: "gpt-6.2-astra", name: "GPT-6.2 Astra（顶级旗舰）" },
+        { id: "gpt-6.2-sol", name: "GPT-6.2 Sol（主力均衡，默认推荐）" },
+        { id: "gpt-6.1-terra", name: "GPT-6.1 Terra（高性价比）" },
+        { id: "gpt-6-sol", name: "GPT-6 Sol" },
+        { id: "gpt-6-luna", name: "GPT-6 Luna（轻量快速）" },
+        { id: "gpt-5.6-sol", name: "GPT-5.6 Sol" },
+        { id: "gpt-5.6-terra", name: "GPT-5.6 Terra" },
+        { id: "gpt-5.6-luna", name: "GPT-5.6 Luna" },
+        { id: "gpt-5.5", name: "GPT-5.5" },
+        { id: "gpt-5.5-pro", name: "GPT-5.5 Pro" },
+        { id: "gpt-5.4", name: "GPT-5.4" },
+        { id: "gpt-5.4-pro", name: "GPT-5.4 Pro" },
+        { id: "gpt-5.4-mini", name: "GPT-5.4 mini" },
+        { id: "gpt-5.4-nano", name: "GPT-5.4 nano" },
+        { id: "gpt-5.2", name: "GPT-5.2" },
+        { id: "gpt-5.2-pro", name: "GPT-5.2 Pro" },
+        { id: "gpt-5.1", name: "GPT-5.1" },
+        { id: "gpt-4.1", name: "GPT-4.1" },
+        { id: "gpt-4.1-mini", name: "GPT-4.1 mini" },
+        { id: "gpt-4.1-nano", name: "GPT-4.1 nano" },
+        { id: "gpt-4o", name: "GPT-4o" },
+        { id: "gpt-4o-mini", name: "GPT-4o mini" },
+        { id: "gpt-4-turbo", name: "GPT-4 Turbo" },
+        { id: "o4-mini", name: "OpenAI o4-mini" },
+        { id: "o3", name: "OpenAI o3" },
+        { id: "o3-pro", name: "OpenAI o3-pro" }
+      ];
+
+      const ENGINE_META = {
+        gemini: { label: "Google Gemini", badge: "语境自然 · 多模态", tone: "live" },
+        chatgpt: { label: "ChatGPT", badge: "润色流畅 · 语义精准", tone: "live" },
+        deepl: { label: "DeepL", badge: "地道表达 · 专业直译", tone: "fallback" },
+        microsoft: { label: "微软翻译", badge: "快速响应 · 多语种", tone: "fallback" },
+        local: { label: "本地智能词库", badge: "离线可用 · 零延迟", tone: "fallback" }
+      };
+
+      const defaultState = {
+        theme: "dark",
+        mode: "workspace",
+        sourceLang: "auto",
+        targetLang: "zh-CN",
+        autoClipboard: true,
+        realtimeTranslate: true,
+        lastClipboardText: "",
+        activeEngines: ["gemini", "chatgpt", "deepl", "microsoft", "local"],
+        sourceText: SAMPLE_TEXTS.tech,
+        readerSampleKey: "tech",
+        selectedTokenText: "standalone",
+        settings: {
+          geminiKey: "",
+          geminiModel: "gemini-2.5-flash",
+          openaiKey: "",
+          openaiEndpoint: "https://api.openai.com/v1/chat/completions",
+          openaiModel: "gpt-6.2-sol"
+        },
+        captureHistory: [],
+        translationHistory: []
+      };
+
+      let appState = loadState();
+      let currentResults = {};
+      let lastSelectionText = "";
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredCloneSafe(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredCloneSafe(defaultState),
+            ...parsed,
+            settings: {
+              ...defaultState.settings,
+              ...(parsed.settings || {})
+            },
+            activeEngines: Array.isArray(parsed.activeEngines) && parsed.activeEngines.length > 0
+              ? parsed.activeEngines
+              : [...defaultState.activeEngines],
+            captureHistory: Array.isArray(parsed.captureHistory) ? parsed.captureHistory : [],
+            translationHistory: Array.isArray(parsed.translationHistory) ? parsed.translationHistory : []
+          };
+        } catch (err) {
+          return structuredCloneSafe(defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {
+          // Ignore storage errors
+        }
+      }
+
+      function structuredCloneSafe(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function showToast(message) {
+        const el = document.getElementById("toastBanner");
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove("show");
+        }, 2600);
+      }
+
+      function detectLanguageSimple(text) {
+        const clean = (text || "").trim();
+        if (!clean) return "en";
+        const cjkMatches = clean.match(/[\u4e00-\u9fff]/g) || [];
+        const kanaMatches = clean.match(/[\u3040-\u30ff]/g) || [];
+        const hangulMatches = clean.match(/[\uac00-\ud7af]/g) || [];
+        if (kanaMatches.length > 0) return "ja";
+        if (hangulMatches.length > 0) return "ko";
+        if (cjkMatches.length > clean.length * 0.2) return "zh-CN";
+        return "en";
+      }
+
+      function translateTokenOrPhrase(rawText, targetLang) {
+        const trimmed = (rawText || "").trim();
+        if (!trimmed) return "";
+        const lower = trimmed.toLowerCase().replace(/^[.,!?;:"'()]+|[.,!?;:"'()]+$/g, "");
+
+        if (PHRASE_DICTIONARY[lower]) {
+          const entry = PHRASE_DICTIONARY[lower];
+          if (targetLang === "zh-CN" || targetLang === "zh-TW") {
+            return `${entry.zh}（${entry.pos}：${entry.note}）`;
+          }
+          return `${entry.zh} [${entry.pos}] — ${entry.note}`;
+        }
+
+        const words = lower.split(/\s+/);
+        if (words.length > 1) {
+          const mapped = words.map((w) => {
+            const cleanWord = w.replace(/[^a-z-]/g, "");
+            return PHRASE_DICTIONARY[cleanWord] ? PHRASE_DICTIONARY[cleanWord].zh : w;
+          });
+          return mapped.join(" · ");
+        }
+
+        return `[词条释义] "${trimmed}" — 可切换 Gemini 或 ChatGPT 获取深度语境解析`;
+      }
+
+      function buildEngineTranslation(engineId, text, srcLang, targetLang) {
+        const clean = (text || "").trim();
+        if (!clean) return "";
+        const effectiveSrc = srcLang === "auto" ? detectLanguageSimple(clean) : srcLang;
+        const lowerFull = clean.toLowerCase();
+
+        if (SENTENCE_TRANSLATIONS_ZH[lowerFull] && (targetLang === "zh-CN" || targetLang === "zh-TW")) {
+          const baseZh = SENTENCE_TRANSLATIONS_ZH[lowerFull];
+          if (engineId === "gemini") {
+            return `${baseZh}\n（Gemini 语境提示：突出跨设备协同与 Chrome 独立窗口体验。）`;
+          }
+          if (engineId === "chatgpt") {
+            return `${baseZh}\n（ChatGPT 润色：句式自然流畅，适合桌面端高频切换使用。）`;
+          }
+          if (engineId === "deepl") {
+            return baseZh.replace("款", "套").replace("并排对比", "同步对比");
+          }
+          if (engineId === "microsoft") {
+            return `${baseZh}`;
+          }
+          return `${baseZh} [本地词库匹配]`;
+        }
+
+        const cleanSingle = lowerFull.replace(/^[.,!?;:"'()]+|[.,!?;:"'()]+$/g, "");
+        const phraseMatch = translateTokenOrPhrase(clean, targetLang);
+        if (PHRASE_DICTIONARY[cleanSingle]) {
+          if (engineId === "gemini") return `Gemini 释义：${phraseMatch}`;
+          if (engineId === "chatgpt") return `ChatGPT 释义：${phraseMatch}`;
+          if (engineId === "deepl") return `DeepL 释义：${PHRASE_DICTIONARY[cleanSingle].zh}`;
+          if (engineId === "microsoft") return `微软翻译：${PHRASE_DICTIONARY[cleanSingle].zh}`;
+          return `本地词库：${phraseMatch}`;
+        }
+
+        if (effectiveSrc === "zh-CN" && targetLang === "en") {
+          const mapEn = {
+            "复制就能翻译": "Translate immediately upon copying",
+            "划词翻译": "Translate highlighted text on selection",
+            "点按翻译": "Click-to-translate words and phrases",
+            "桌面应用": "Standalone desktop application"
+          };
+          for (const [k, v] of Object.entries(mapEn)) {
+            if (clean.includes(k)) {
+              return `${v} (${clean})`;
+            }
+          }
+          return `[${ENGINE_META[engineId].label} → EN] ${clean}`;
+        }
+
+        const styleSuffix = {
+          gemini: "（Gemini 语境理解：已按目标语言自然重组句式）",
+          chatgpt: "（ChatGPT 表达优化：语义清晰、衔接自然）",
+          deepl: "（DeepL 风格：贴近母语习惯的精准译法）",
+          microsoft: "（微软翻译：快速多语言转换结果）",
+          local: "（本地引擎：基于词根与词组词典离线生成）"
+        };
+
+        return `${phraseMatch}\n${styleSuffix[engineId] || ""}`.trim();
+      }
+
+      async function callRealGemini(text, targetLang) {
+        const apiKey = (appState.settings.geminiKey || "").trim();
+        const model = (appState.settings.geminiModel || "gemini-2.5-flash").trim();
+        if (!apiKey) return null;
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const prompt = `Translate the following text into ${targetLang}. Return only the translation without extra commentary:\n\n${text}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        });
+        if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+        const data = await res.json();
+        const out = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        return out ? out.trim() : null;
+      }
+
+      async function callRealChatGPT(text, targetLang) {
+        const apiKey = (appState.settings.openaiKey || "").trim();
+        const endpoint = (appState.settings.openaiEndpoint || "https://api.openai.com/v1/chat/completions").trim();
+        const model = (appState.settings.openaiModel || "gpt-4o-mini").trim();
+        if (!apiKey || !endpoint) return null;
+
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: "system", content: `You are a precise translator. Translate user text into ${targetLang}.` },
+              { role: "user", content: text }
+            ],
+            temperature: 0.2
+          })
+        });
+        if (!res.ok) throw new Error(`ChatGPT HTTP ${res.status}`);
+        const data = await res.json();
+        const out = data?.choices?.[0]?.message?.content;
+        return out ? out.trim() : null;
+      }
+
+      async function runMultiEngineTranslation(rawText, options = {}) {
+        const text = (rawText || "").trim();
+        const statusEl = document.getElementById("engineRunStatus");
+        if (!text) {
+          currentResults = {};
+          renderResultsGrid();
+          if (statusEl) statusEl.textContent = "请输入或复制文本以开始多平台翻译";
+          return;
+        }
+
+        const srcLang = appState.sourceLang;
+        const targetLang = appState.targetLang;
+        const enginesToRun = options.engines || appState.activeEngines;
+
+        if (statusEl) {
+          statusEl.textContent = `正在调用 ${enginesToRun.length} 个翻译平台（目标：${targetLang}）...`;
+        }
+
+        const nextResults = {};
+        for (const engId of enginesToRun) {
+          nextResults[engId] = {
+            text: buildEngineTranslation(engId, text, srcLang, targetLang),
+            mode: "built-in"
+          };
+        }
+
+        if (enginesToRun.includes("gemini") && appState.settings.geminiKey) {
+          try {
+            const liveText = await callRealGemini(text, targetLang);
+            if (liveText) {
+              nextResults.gemini = { text: liveText, mode: "live-api" };
+            }
+          } catch (err) {
+            nextResults.gemini = {
+              text: `${nextResults.gemini.text}\n[提示：云端接口未连接，已自动回退至内置翻译引擎]`,
+              mode: "fallback"
+            };
+          }
+        }
+
+        if (enginesToRun.includes("chatgpt") && appState.settings.openaiKey) {
+          try {
+            const liveText = await callRealChatGPT(text, targetLang);
+            if (liveText) {
+              nextResults.chatgpt = { text: liveText, mode: "live-api" };
+            }
+          } catch (err) {
+            nextResults.chatgpt = {
+              text: `${nextResults.chatgpt.text}\n[提示：云端接口未连接，已自动回退至内置翻译引擎]`,
+              mode: "fallback"
+            };
+          }
+        }
+
+        currentResults = nextResults;
+        renderResultsGrid();
+
+        const primaryEng = enginesToRun[0] || "gemini";
+        const primaryOut = nextResults[primaryEng]?.text || "";
+        if (!options.skipHistory) {
+          pushTranslationHistory({
+            source: text,
+            translation: primaryOut,
+            engine: ENGINE_META[primaryEng]?.label || primaryEng,
+            targetLang,
+            trigger: options.trigger || "手动翻译",
+            timestamp: new Date().toLocaleTimeString("zh-CN", { hour12: false })
+          });
+        }
+
+        if (statusEl) {
+          statusEl.textContent = `已完成 ${enginesToRun.length} 个平台翻译 · 来源：${options.trigger || "手动翻译"}`;
+        }
+      }
+
+      function renderResultsGrid() {
+        const grid = document.getElementById("resultsGrid");
+        if (!grid) return;
+
+        const activeList = appState.activeEngines;
+        const text = (document.getElementById("sourceTextarea")?.value || "").trim();
+
+        if (!text) {
+          grid.innerHTML = `
+            <div class="engine-card" style="grid-column: 1 / -1; align-items: center; justify-content: center; text-align: center;">
+              <p style="color:var(--text-secondary);font-size:0.88rem;">在上方输入文本、复制剪贴板内容，或点按/划选下方词句即可看到各翻译平台结果。</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = activeList.map((engId, idx) => {
+          const meta = ENGINE_META[engId] || { label: engId, badge: "", tone: "fallback" };
+          const resObj = currentResults[engId] || {
+            text: buildEngineTranslation(engId, text, appState.sourceLang, appState.targetLang),
+            mode: "built-in"
+          };
+          const isLive = resObj.mode === "live-api";
+          const activeModelLabel = engId === "gemini"
+            ? (appState.settings.geminiModel || "gemini-2.5-flash")
+            : engId === "chatgpt"
+              ? (appState.settings.openaiModel || "gpt-6.2-sol")
+              : "";
+          const tagLabel = isLive
+            ? `实时 API · ${activeModelLabel}`
+            : (activeModelLabel ? `${meta.badge} · ${activeModelLabel}` : meta.badge);
+          const tagClass = isLive ? "engine-tag live" : "engine-tag fallback";
+
+          return `
+            <article class="engine-card ${idx === 0 ? "primary-engine" : ""}" data-engine-card="${engId}">
+              <div class="engine-card-head">
+                <span class="engine-name-badge">${escapeHtml(meta.label)}</span>
+                <span class="${tagClass}">${escapeHtml(tagLabel)}</span>
+              </div>
+              <div class="engine-output-text">${escapeHtml(resObj.text)}</div>
+              <div class="engine-card-foot">
+                <span>目标语言：${escapeHtml(appState.targetLang)}</span>
+                <div class="mini-actions">
+                  <button type="button" class="mini-btn" data-copy-engine="${engId}">复制译文</button>
+                  <button type="button" class="mini-btn" data-speak-engine="${engId}">朗读</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-copy-engine]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const engId = btn.getAttribute("data-copy-engine");
+            const val = currentResults[engId]?.text || "";
+            copyTextSafe(val, `${ENGINE_META[engId]?.label || engId} 译文已复制`);
+          });
+        });
+
+        grid.querySelectorAll("[data-speak-engine]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const engId = btn.getAttribute("data-speak-engine");
+            const val = currentResults[engId]?.text || "";
+            speakTextSafe(val);
+          });
+        });
+      }
+
+      function renderClickableReader() {
+        const container = document.getElementById("clickableReaderBox");
+        if (!container) return;
+
+        const raw = appState.readerSampleKey === "custom"
+          ? (document.getElementById("sourceTextarea")?.value || SAMPLE_TEXTS.tech)
+          : (SAMPLE_TEXTS[appState.readerSampleKey] || SAMPLE_TEXTS.tech);
+
+        const tokens = raw.split(/(\s+)/);
+        container.innerHTML = tokens.map((part) => {
+          if (/^\s+$/.test(part)) return part;
+          const cleanWord = part.replace(/^[.,!?;:"'()]+|[.,!?;:"'()]+$/g, "");
+          const isSelected = cleanWord && cleanWord.toLowerCase() === (appState.selectedTokenText || "").toLowerCase();
+          return `<span class="clickable-token ${isSelected ? "selected-token" : ""}" data-token="${escapeAttr(cleanWord || part)}">${escapeHtml(part)}</span>`;
+        }).join("");
+
+        container.querySelectorAll(".clickable-token").forEach((el) => {
+          el.addEventListener("click", (evt) => {
+            evt.stopPropagation();
+            const token = el.getAttribute("data-token") || "";
+            if (!token) return;
+            appState.selectedTokenText = token;
+            saveState();
+            renderClickableReader();
+            updateClickPopover(token);
+          });
+        });
+      }
+
+      function updateClickPopover(token) {
+        const titleEl = document.getElementById("popoverTitle");
+        const badgeEl = document.getElementById("popoverBadge");
+        const descEl = document.getElementById("popoverTranslation");
+
+        const lower = token.toLowerCase();
+        const dictItem = PHRASE_DICTIONARY[lower];
+        if (titleEl) titleEl.textContent = `点按释义：${token}`;
+        if (badgeEl) badgeEl.textContent = dictItem ? `${dictItem.pos}` : "即时词句翻译";
+        if (descEl) {
+          descEl.textContent = translateTokenOrPhrase(token, appState.targetLang);
+        }
+      }
+
+      async function readClipboardAndTranslate(manualTrigger) {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          showToast("当前环境不支持直接读取剪贴板，请直接粘贴（Ctrl/Cmd + V）");
+          return;
+        }
+        try {
+          const clipText = await navigator.clipboard.readText();
+          const trimmed = (clipText || "").trim();
+          if (!trimmed) {
+            if (manualTrigger) showToast("剪贴板中暂无文本内容");
+            return;
+          }
+          if (!manualTrigger && trimmed === appState.lastClipboardText) {
+            return;
+          }
+          appState.lastClipboardText = trimmed;
+          const ta = document.getElementById("sourceTextarea");
+          if (ta) {
+            ta.value = trimmed;
+            appState.sourceText = trimmed;
+            updateCharCount();
+          }
+          saveState();
+          pushCaptureItem("复制即译", trimmed);
+          await runMultiEngineTranslation(trimmed, { trigger: "复制就能翻译" });
+          showToast("已捕获剪贴板内容并完成多平台翻译");
+        } catch (err) {
+          if (manualTrigger) {
+            showToast("请允许剪贴板权限，或直接在输入框粘贴文本翻译");
+          }
+        }
+      }
+
+      function pushCaptureItem(kind, text) {
+        const snippet = (text || "").trim();
+        if (!snippet) return;
+        appState.captureHistory.unshift({
+          kind,
+          text: snippet,
+          time: new Date().toLocaleTimeString("zh-CN", { hour12: false })
+        });
+        appState.captureHistory = appState.captureHistory.slice(0, 20);
+        saveState();
+        renderCaptureHistory();
+      }
+
+      function pushTranslationHistory(entry) {
+        if (!entry || !entry.source) return;
+        const top = appState.translationHistory[0];
+        if (top && top.source === entry.source && top.targetLang === entry.targetLang) {
+          return;
+        }
+        appState.translationHistory.unshift(entry);
+        appState.translationHistory = appState.translationHistory.slice(0, 30);
+        saveState();
+        renderTranslationHistory();
+      }
+
+      function renderCaptureHistory() {
+        const listEl = document.getElementById("captureHistoryList");
+        const countEl = document.getElementById("captureCountLabel");
+        if (countEl) countEl.textContent = `${appState.captureHistory.length} 条捕获`;
+        if (!listEl) return;
+
+        if (appState.captureHistory.length === 0) {
+          listEl.innerHTML = `<div style="font-size:0.8rem;color:var(--text-muted);padding:8px 0;">暂无捕获记录。复制文本或划选文字后将自动显示在这里。</div>`;
+          return;
+        }
+
+        listEl.innerHTML = appState.captureHistory.map((item, idx) => `
+          <div class="history-item" data-capture-idx="${idx}">
+            <div class="history-item-top">
+              <span>${escapeHtml(item.kind)}</span>
+              <span>${escapeHtml(item.time)}</span>
+            </div>
+            <div class="history-dst">${escapeHtml(item.text)}</div>
+          </div>
+        `).join("");
+
+        listEl.querySelectorAll("[data-capture-idx]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const idx = Number(el.getAttribute("data-capture-idx"));
+            const item = appState.captureHistory[idx];
+            if (!item) return;
+            const ta = document.getElementById("sourceTextarea");
+            if (ta) {
+              ta.value = item.text;
+              appState.sourceText = item.text;
+              updateCharCount();
+            }
+            runMultiEngineTranslation(item.text, { trigger: "历史捕获重译" });
+          });
+        });
+      }
+
+      function renderTranslationHistory() {
+        const listEl = document.getElementById("translationHistoryList");
+        if (!listEl) return;
+
+        if (appState.translationHistory.length === 0) {
+          listEl.innerHTML = `<div style="font-size:0.8rem;color:var(--text-muted);padding:8px 0;">还没有翻译历史。完成一次翻译后会自动保存。</div>`;
+          return;
+        }
+
+        listEl.innerHTML = appState.translationHistory.map((item, idx) => `
+          <div class="history-item" data-hist-idx="${idx}">
+            <div class="history-item-top">
+              <span>${escapeHtml(item.engine)} · → ${escapeHtml(item.targetLang)}</span>
+              <span>${escapeHtml(item.timestamp)}</span>
+            </div>
+            <div class="history-src">${escapeHtml(item.source)}</div>
+            <div class="history-dst">${escapeHtml(item.translation.split("\n")[0])}</div>
+          </div>
+        `).join("");
+
+        listEl.querySelectorAll("[data-hist-idx]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const idx = Number(el.getAttribute("data-hist-idx"));
+            const item = appState.translationHistory[idx];
+            if (!item) return;
+            const ta = document.getElementById("sourceTextarea");
+            if (ta) {
+              ta.value = item.source;
+              appState.sourceText = item.source;
+              updateCharCount();
+            }
+            runMultiEngineTranslation(item.source, { trigger: "历史记录回放" });
+          });
+        });
+      }
+
+      function copyTextSafe(text, toastMsg) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(toastMsg || "已复制到剪贴板");
+          }).catch(() => fallbackCopy(text, toastMsg));
+        } else {
+          fallbackCopy(text, toastMsg);
+        }
+      }
+
+      function fallbackCopy(text, toastMsg) {
+        try {
+          const helper = document.createElement("textarea");
+          helper.value = text;
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          document.execCommand("copy");
+          document.body.removeChild(helper);
+          showToast(toastMsg || "已复制到剪贴板");
+        } catch (err) {
+          showToast("复制失败，请手动选中复制");
+        }
+      }
+
+      function speakTextSafe(text) {
+        if (!text) return;
+        if ("speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = appState.targetLang === "en" ? "en-US" : "zh-CN";
+            window.speechSynthesis.speak(utter);
+            showToast("正在朗读文本...");
+          } catch (err) {
+            showToast("当前浏览器暂不支持语音朗读");
+          }
+        } else {
+          showToast("当前浏览器暂不支持语音朗读");
+        }
+      }
+
+      function updateCharCount() {
+        const ta = document.getElementById("sourceTextarea");
+        const meta = document.getElementById("charCountMeta");
+        const len = (ta?.value || "").length;
+        if (meta) {
+          meta.textContent = `${len} 字 · 快捷键 Ctrl/Cmd + Enter 翻译`;
+        }
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", appState.theme);
+        const btn = document.getElementById("themeToggleBtn");
+        if (btn) {
+          btn.textContent = appState.theme === "dark" ? "浅色模式" : "深色模式";
+        }
+      }
+
+      function applyMode(mode) {
+        appState.mode = mode;
+        saveState();
+
+        document.querySelectorAll(".mode-tab").forEach((tab) => {
+          const isMatch = tab.getAttribute("data-mode") === mode;
+          tab.classList.toggle("active", isMatch);
+          tab.setAttribute("aria-selected", String(isMatch));
+        });
+
+        const stageCard = document.getElementById("interactiveStageCard");
+        if (mode === "clipboard") {
+          appState.autoClipboard = true;
+          saveState();
+          updateClipboardBadge();
+          readClipboardAndTranslate(true);
+          showToast("已切换至“复制就能翻译”模式，并尝试读取剪贴板");
+        } else if (mode === "click") {
+          if (stageCard) stageCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          updateClickPopover(appState.selectedTokenText || "standalone");
+          showToast("已切换至“点按翻译”模式：点按任意词句查看释义");
+        } else if (mode === "selection") {
+          if (stageCard) stageCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          showToast("已切换至“划词翻译”模式：拖动鼠标划选任意文字试试");
+        }
+      }
+
+      function updateClipboardBadge() {
+        const dot = document.getElementById("clipboardDot");
+        const label = document.getElementById("clipboardStatusText");
+        const btn = document.getElementById("toggleAutoClipBtn");
+        if (dot) dot.classList.toggle("paused", !appState.autoClipboard);
+        if (label) {
+          label.textContent = appState.autoClipboard ? "复制即译：已开启" : "复制即译：已暂停";
+        }
+        if (btn) {
+          btn.textContent = appState.autoClipboard ? "自动复制监听：开" : "自动复制监听：关";
+          btn.classList.toggle("armed", appState.autoClipboard);
+        }
+      }
+
+      function syncEngineButtons() {
+        document.querySelectorAll("#engineSelectorGroup .engine-pill").forEach((pill) => {
+          const eng = pill.getAttribute("data-engine");
+          pill.classList.toggle("active", appState.activeEngines.includes(eng));
+        });
+      }
+
+      function setupSelectionToolbar() {
+        const toolbar = document.getElementById("selectionToolbar");
+        const preview = document.getElementById("selectionPreviewText");
+        const btnTranslate = document.getElementById("selTranslateBtn");
+        const btnCompare = document.getElementById("selCompareBtn");
+        const btnCopy = document.getElementById("selCopyBtn");
+
+        function hideToolbar() {
+          if (toolbar) toolbar.classList.remove("visible");
+        }
+
+        document.addEventListener("mouseup", (e) => {
+          if (toolbar && toolbar.contains(e.target)) return;
+          setTimeout(() => {
+            const sel = window.getSelection();
+            const text = sel ? sel.toString().trim() : "";
+            if (!text || text.length < 1) {
+              hideToolbar();
+              return;
+            }
+            const range = sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
+            if (!range) {
+              hideToolbar();
+              return;
+            }
+            const rect = range.getBoundingClientRect();
+            if (!rect || (rect.width === 0 && rect.height === 0)) {
+              hideToolbar();
+              return;
+            }
+
+            lastSelectionText = text;
+            if (preview) preview.textContent = text;
+            if (toolbar) {
+              const left = Math.min(window.innerWidth - 260, Math.max(12, rect.left + window.scrollX));
+              const top = Math.max(12, rect.top + window.scrollY - 46);
+              toolbar.style.left = `${left}px`;
+              toolbar.style.top = `${top}px`;
+              toolbar.classList.add("visible");
+            }
+          }, 10);
+        });
+
+        document.addEventListener("mousedown", (e) => {
+          if (toolbar && !toolbar.contains(e.target)) {
+            hideToolbar();
+          }
+        });
+
+        if (btnTranslate) {
+          btnTranslate.addEventListener("click", () => {
+            if (!lastSelectionText) return;
+            const ta = document.getElementById("sourceTextarea");
+            if (ta) {
+              ta.value = lastSelectionText;
+              appState.sourceText = lastSelectionText;
+              updateCharCount();
+            }
+            updateClickPopover(lastSelectionText);
+            pushCaptureItem("划词翻译", lastSelectionText);
+            runMultiEngineTranslation(lastSelectionText, { trigger: "划词翻译" });
+            hideToolbar();
+            showToast("已翻译划选文本");
+          });
+        }
+
+        if (btnCompare) {
+          btnCompare.addEventListener("click", () => {
+            if (!lastSelectionText) return;
+            const ta = document.getElementById("sourceTextarea");
+            if (ta) {
+              ta.value = lastSelectionText;
+              appState.sourceText = lastSelectionText;
+              updateCharCount();
+            }
+            pushCaptureItem("划词多引擎对比", lastSelectionText);
+            runMultiEngineTranslation(lastSelectionText, {
+              engines: ["gemini", "chatgpt", "deepl", "microsoft", "local"],
+              trigger: "划词多引擎对比"
+            });
+            hideToolbar();
+            document.getElementById("resultsGrid")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+        }
+
+        if (btnCopy) {
+          btnCopy.addEventListener("click", () => {
+            if (!lastSelectionText) return;
+            copyTextSafe(lastSelectionText, "已复制划选文本");
+            hideToolbar();
+          });
+        }
+      }
+
+      function setupModalsAndSettings() {
+        const settingsModal = document.getElementById("settingsModal");
+        const installModal = document.getElementById("installModal");
+        const manifestBox = document.getElementById("manifestPreviewBox");
+
+        const manifestObj = {
+          name: "PolyGlot Desk 多引擎翻译工作台",
+          short_name: "PolyGlot Desk",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#0b1120",
+          theme_color: "#0f172a",
+          description: "支持 Google Gemini、ChatGPT 与多翻译引擎，具备复制即译、点按翻译与划词翻译的桌面应用。"
+        };
+        if (manifestBox) {
+          manifestBox.value = JSON.stringify(manifestObj, null, 2);
+        }
+
+        function populateModelSelects() {
+          const gSel = document.getElementById("geminiModelSelect");
+          const oSel = document.getElementById("openaiModelSelect");
+          const gInp = document.getElementById("geminiModelInput");
+          const oInp = document.getElementById("openaiModelInput");
+          if (gSel) {
+            gSel.innerHTML = GEMINI_MODELS.map((m) => `<option value="${escapeAttr(m.id)}">${escapeHtml(m.name)}</option>`).join("");
+            const currentG = appState.settings.geminiModel || "gemini-2.5-flash";
+            if (GEMINI_MODELS.some((m) => m.id === currentG)) gSel.value = currentG;
+            if (gInp) gInp.value = currentG;
+            gSel.onchange = () => {
+              if (gInp) gInp.value = gSel.value;
+            };
+          }
+          if (oSel) {
+            oSel.innerHTML = CHATGPT_MODELS.map((m) => `<option value="${escapeAttr(m.id)}">${escapeHtml(m.name)}</option>`).join("");
+            const currentO = appState.settings.openaiModel || "gpt-6.2-sol";
+            if (CHATGPT_MODELS.some((m) => m.id === currentO)) oSel.value = currentO;
+            if (oInp) oInp.value = currentO;
+            oSel.onchange = () => {
+              if (oInp) oInp.value = oSel.value;
+            };
+          }
+        }
+        populateModelSelects();
+
+        document.getElementById("openSettingsBtn")?.addEventListener("click", () => {
+          document.getElementById("geminiKeyInput").value = appState.settings.geminiKey || "";
+          document.getElementById("geminiModelInput").value = appState.settings.geminiModel || "gemini-2.5-flash";
+          document.getElementById("openaiKeyInput").value = appState.settings.openaiKey || "";
+          document.getElementById("openaiEndpointInput").value = appState.settings.openaiEndpoint || "https://api.openai.com/v1/chat/completions";
+          document.getElementById("openaiModelInput").value = appState.settings.openaiModel || "gpt-6.2-sol";
+          populateModelSelects();
+          refreshSyncBundleBox();
+          settingsModal?.classList.add("open");
+        });
+
+        document.getElementById("closeSettingsBtn")?.addEventListener("click", () => {
+          settingsModal?.classList.remove("open");
+        });
+
+        document.getElementById("saveSettingsBtn")?.addEventListener("click", () => {
+          appState.settings.geminiKey = (document.getElementById("geminiKeyInput")?.value || "").trim();
+          appState.settings.geminiModel = (document.getElementById("geminiModelInput")?.value || "gemini-2.5-flash").trim();
+          appState.settings.openaiKey = (document.getElementById("openaiKeyInput")?.value || "").trim();
+          appState.settings.openaiEndpoint = (document.getElementById("openaiEndpointInput")?.value || "https://api.openai.com/v1/chat/completions").trim();
+          appState.settings.openaiModel = (document.getElementById("openaiModelInput")?.value || "gpt-4o-mini").trim();
+          saveState();
+          refreshSyncBundleBox();
+          settingsModal?.classList.remove("open");
+          showToast("API 与跨设备配置已保存");
+          runMultiEngineTranslation(document.getElementById("sourceTextarea")?.value || "", { trigger: "更新配置后重译" });
+        });
+
+        document.getElementById("refreshBundleBtn")?.addEventListener("click", () => {
+          refreshSyncBundleBox();
+          showToast("已刷新跨设备同步 JSON");
+        });
+
+        document.getElementById("importBundleBtn")?.addEventListener("click", () => {
+          const raw = (document.getElementById("syncBundleTextarea")?.value || "").trim();
+          if (!raw) {
+            showToast("请先粘贴导出的 JSON 配置包");
+            return;
+          }
+          try {
+            const imported = JSON.parse(raw);
+            if (imported.settings) {
+              appState.settings = { ...appState.settings, ...imported.settings };
+            }
+            if (Array.isArray(imported.translationHistory)) {
+              appState.translationHistory = imported.translationHistory.slice(0, 30);
+            }
+            if (Array.isArray(imported.captureHistory)) {
+              appState.captureHistory = imported.captureHistory.slice(0, 20);
+            }
+            saveState();
+            renderTranslationHistory();
+            renderCaptureHistory();
+            showToast("已导入跨设备配置与历史记录");
+          } catch (err) {
+            showToast("JSON 格式无效，请检查后重试");
+          }
+        });
+
+        document.getElementById("openInstallBtn")?.addEventListener("click", () => {
+          installModal?.classList.add("open");
+        });
+
+        document.getElementById("closeInstallBtn")?.addEventListener("click", () => {
+          installModal?.classList.remove("open");
+        });
+
+        document.getElementById("doneInstallBtn")?.addEventListener("click", () => {
+          installModal?.classList.remove("open");
+        });
+
+        document.getElementById("copyManifestBtn")?.addEventListener("click", () => {
+          copyTextSafe(manifestBox?.value || "", "已复制 PWA Manifest JSON");
+        });
+
+        [settingsModal, installModal].forEach((backdrop) => {
+          backdrop?.addEventListener("click", (e) => {
+            if (e.target === backdrop) backdrop.classList.remove("open");
+          });
+        });
+      }
+
+      function refreshSyncBundleBox() {
+        const box = document.getElementById("syncBundleTextarea");
+        if (!box) return;
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          targetLang: appState.targetLang,
+          activeEngines: appState.activeEngines,
+          settings: appState.settings,
+          translationHistory: appState.translationHistory.slice(0, 15),
+          captureHistory: appState.captureHistory.slice(0, 15)
+        };
+        box.value = JSON.stringify(payload, null, 2);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, "&#39;");
+      }
+
+      function bindEvents() {
+        document.getElementById("themeToggleBtn")?.addEventListener("click", () => {
+          appState.theme = appState.theme === "dark" ? "light" : "dark";
+          saveState();
+          applyTheme();
+        });
+
+        document.querySelectorAll(".mode-tab").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const mode = tab.getAttribute("data-mode");
+            if (mode) applyMode(mode);
+          });
+        });
+
+        document.getElementById("sourceLangSelect")?.addEventListener("change", (e) => {
+          appState.sourceLang = e.target.value;
+          saveState();
+          runMultiEngineTranslation(document.getElementById("sourceTextarea")?.value || "", { trigger: "切换源语言" });
+        });
+
+        document.getElementById("targetLangSelect")?.addEventListener("change", (e) => {
+          appState.targetLang = e.target.value;
+          saveState();
+          updateClickPopover(appState.selectedTokenText || "standalone");
+          runMultiEngineTranslation(document.getElementById("sourceTextarea")?.value || "", { trigger: "切换目标语言" });
+        });
+
+        document.getElementById("swapLangBtn")?.addEventListener("click", () => {
+          const srcSel = document.getElementById("sourceLangSelect");
+          const tgtSel = document.getElementById("targetLangSelect");
+          if (!srcSel || !tgtSel) return;
+          if (srcSel.value === "auto") {
+            srcSel.value = "en";
+          }
+          const prevSrc = srcSel.value;
+          srcSel.value = tgtSel.value;
+          tgtSel.value = prevSrc;
+          appState.sourceLang = srcSel.value;
+          appState.targetLang = tgtSel.value;
+          saveState();
+          runMultiEngineTranslation(document.getElementById("sourceTextarea")?.value || "", { trigger: "互换语言" });
+        });
+
+        document.querySelectorAll("#engineSelectorGroup .engine-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            const eng = pill.getAttribute("data-engine");
+            if (!eng) return;
+            const idx = appState.activeEngines.indexOf(eng);
+            if (idx >= 0) {
+              if (appState.activeEngines.length === 1) {
+                showToast("至少保留一个翻译平台");
+                return;
+              }
+              appState.activeEngines.splice(idx, 1);
+            } else {
+              appState.activeEngines.push(eng);
+            }
+            saveState();
+            syncEngineButtons();
+            runMultiEngineTranslation(document.getElementById("sourceTextarea")?.value || "", { trigger: "更新启用平台" });
+          });
+        });
+
+        const ta = document.getElementById("sourceTextarea");
+        let realtimeTimer = null;
+        ta?.addEventListener("input", () => {
+          appState.sourceText = ta.value;
+          updateCharCount();
+          if (appState.realtimeTranslate) {
+            clearTimeout(realtimeTimer);
+            realtimeTimer = setTimeout(() => {
+              runMultiEngineTranslation(ta.value, { trigger: "输入实时翻译", skipHistory: true });
+            }, 320);
+          }
+        });
+
+        const rtBtn = document.getElementById("toggleRealtimeBtn");
+        function syncRealtimeBtn() {
+          if (!rtBtn) return;
+          rtBtn.textContent = appState.realtimeTranslate ? "输入实时翻译：开" : "输入实时翻译：关";
+          rtBtn.classList.toggle("armed", Boolean(appState.realtimeTranslate));
+        }
+        syncRealtimeBtn();
+        rtBtn?.addEventListener("click", () => {
+          appState.realtimeTranslate = !appState.realtimeTranslate;
+          saveState();
+          syncRealtimeBtn();
+          showToast(appState.realtimeTranslate ? "已开启边输入边实时翻译" : "已关闭输入实时翻译");
+        });
+
+        function updateNetworkBadge() {
+          const badge = document.getElementById("onlineNetworkBadge");
+          if (!badge) return;
+          const isOnline = navigator.onLine !== false;
+          badge.textContent = isOnline ? "在线网络可用" : "离线缓存模式";
+          badge.className = isOnline ? "engine-tag live" : "engine-tag fallback";
+        }
+        updateNetworkBadge();
+        window.addEventListener("online", () => {
+          updateNetworkBadge();
+          showToast("网络已恢复在线连接");
+        });
+        window.addEventListener("offline", () => {
+          updateNetworkBadge();
+          showToast("当前处于离线状态，已切换本地词库与缓存模式");
+        });
+
+        ta?.addEventListener("keydown", (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+            e.preventDefault();
+            runMultiEngineTranslation(ta.value, { trigger: "快捷键翻译" });
+          }
+        });
+
+        document.getElementById("translateNowBtn")?.addEventListener("click", () => {
+          runMultiEngineTranslation(ta?.value || "", { trigger: "手动翻译" });
+        });
+
+        document.getElementById("toggleAutoClipBtn")?.addEventListener("click", () => {
+          appState.autoClipboard = !appState.autoClipboard;
+          saveState();
+          updateClipboardBadge();
+          if (appState.autoClipboard) {
+            readClipboardAndTranslate(true);
+          } else {
+            showToast("已暂停自动剪贴板监听");
+          }
+        });
+
+        document.getElementById("readClipboardNowBtn")?.addEventListener("click", () => {
+          readClipboardAndTranslate(true);
+        });
+
+        document.getElementById("pasteSampleBtn")?.addEventListener("click", () => {
+          if (!ta) return;
+          ta.value = SAMPLE_TEXTS.travel;
+          appState.sourceText = ta.value;
+          updateCharCount();
+          runMultiEngineTranslation(ta.value, { trigger: "示例句翻译" });
+        });
+
+        document.getElementById("clearSourceBtn")?.addEventListener("click", () => {
+          if (!ta) return;
+          ta.value = "";
+          appState.sourceText = "";
+          updateCharCount();
+          currentResults = {};
+          renderResultsGrid();
+        });
+
+        document.getElementById("speakSourceBtn")?.addEventListener("click", () => {
+          speakTextSafe(ta?.value || "");
+        });
+
+        document.querySelectorAll("[data-sample-key]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.getAttribute("data-sample-key");
+            if (key) {
+              appState.readerSampleKey = key;
+              saveState();
+              renderClickableReader();
+            }
+          });
+        });
+
+        document.getElementById("syncFromInputBtn")?.addEventListener("click", () => {
+          const currentVal = (ta?.value || "").trim();
+          if (!currentVal) {
+            showToast("请先在上方输入或复制一段文本");
+            return;
+          }
+          appState.readerSampleKey = "custom";
+          saveState();
+          renderClickableReader();
+          showToast("已将当前源文本同步为点按词句");
+        });
+
+        document.getElementById("popoverSendToMainBtn")?.addEventListener("click", () => {
+          const tok = appState.selectedTokenText || "";
+          if (!tok || !ta) return;
+          ta.value = tok;
+          appState.sourceText = tok;
+          updateCharCount();
+          runMultiEngineTranslation(tok, { trigger: "点按词句翻译" });
+        });
+
+        document.getElementById("popoverSpeakBtn")?.addEventListener("click", () => {
+          speakTextSafe(appState.selectedTokenText || "");
+        });
+
+        document.getElementById("popoverCopyBtn")?.addEventListener("click", () => {
+          const text = document.getElementById("popoverTranslation")?.textContent || "";
+          copyTextSafe(text, "已复制词句释义");
+        });
+
+        document.getElementById("exportHistoryBtn")?.addEventListener("click", () => {
+          refreshSyncBundleBox();
+          const bundleText = document.getElementById("syncBundleTextarea")?.value || "";
+          copyTextSafe(bundleText, "已复制跨设备 JSON 数据（也可在设置中查看导入）");
+        });
+
+        document.getElementById("clearHistoryBtn")?.addEventListener("click", () => {
+          appState.translationHistory = [];
+          appState.captureHistory = [];
+          saveState();
+          renderTranslationHistory();
+          renderCaptureHistory();
+          showToast("已清空历史记录");
+        });
+
+        document.addEventListener("copy", () => {
+          if (!appState.autoClipboard) return;
+          setTimeout(() => {
+            const selText = window.getSelection ? window.getSelection().toString().trim() : "";
+            if (selText) {
+              appState.lastClipboardText = selText;
+              if (ta) {
+                ta.value = selText;
+                appState.sourceText = selText;
+                updateCharCount();
+              }
+              saveState();
+              pushCaptureItem("复制即译", selText);
+              runMultiEngineTranslation(selText, { trigger: "复制就能翻译" });
+              showToast("检测到复制文本，已自动翻译");
+            } else {
+              readClipboardAndTranslate(false);
+            }
+          }, 40);
+        });
+
+        window.addEventListener("focus", () => {
+          if (appState.autoClipboard) {
+            readClipboardAndTranslate(false);
+          }
+        });
+
+        setupSelectionToolbar();
+        setupModalsAndSettings();
+      }
+
+      function initApp() {
+        applyTheme();
+        updateClipboardBadge();
+        syncEngineButtons();
+
+        const srcSel = document.getElementById("sourceLangSelect");
+        const tgtSel = document.getElementById("targetLangSelect");
+        const ta = document.getElementById("sourceTextarea");
+        if (srcSel) srcSel.value = appState.sourceLang;
+        if (tgtSel) tgtSel.value = appState.targetLang;
+        if (ta) ta.value = appState.sourceText || SAMPLE_TEXTS.tech;
+
+        updateCharCount();
+        renderClickableReader();
+        updateClickPopover(appState.selectedTokenText || "standalone");
+        renderCaptureHistory();
+        renderTranslationHistory();
+        bindEvents();
+
+        if ((ta?.value || "").trim()) {
+          runMultiEngineTranslation(ta.value, { trigger: "初始化加载" });
+        }
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>

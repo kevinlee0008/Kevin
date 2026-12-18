@@ -1,0 +1,9 @@
+{
+  "name": "PolyGlot Desk 多引擎翻译工作台",
+  "short_name": "PolyGlot Desk",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "description": "支持 Google Gemini、ChatGPT 与多翻译引擎，具备复制即译、点按翻译与划词翻译的跨设备桌面应用。"
+}
